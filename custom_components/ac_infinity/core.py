@@ -804,7 +804,10 @@ class ACInfinityService:
         """
         async with self._update_lock:
             await self._execute_with_retry(
-                lambda: self.client.update_device_controls(controller_id, device_port, key_values),
+                lambda: self.client.update_device_controls(
+                    controller_id, device_port, key_values,
+                    self.get_controller_property(controller_id, ControllerPropertyKey.DEVICE_TYPE, None),
+                ),
                 "update device controls",
             )
             self.__cache_updated_values(self.data.device_controls, controller_id, device_port, key_values)

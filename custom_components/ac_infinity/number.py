@@ -23,6 +23,7 @@ from custom_components.ac_infinity.const import (
     DOMAIN,
     AdvancedSettingsKey,
     DeviceControlKey,
+    DevicePropertyKey,
     MdiIcon,
 )
 from custom_components.ac_infinity.core import (
@@ -157,6 +158,16 @@ def __get_value_fn_controller_setting_default(
 
 
 def __get_value_fn_device_control_default(entity: ACInfinityEntity, device: ACInfinityDevice):
+    # The cloud no longer persists on-power writes (answers 100001) and its stored
+    # copy stays stale. In On mode the port's reported power IS the on-power.
+    if entity.data_key == DeviceControlKey.ON_SPEED and entity.service.get_device_control(
+        device.controller.controller_id, device.device_port, DeviceControlKey.AT_TYPE, None
+    ) == AtType.ON:
+        live = entity.service.get_device_property(
+            device.controller.controller_id, device.device_port, DevicePropertyKey.SPEAK, None
+        )
+        if live is not None:
+            return live
     return entity.service.get_device_control(
         device.controller.controller_id, device.device_port, entity.data_key, 0
     )
